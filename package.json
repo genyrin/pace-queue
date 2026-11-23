@@ -5,7 +5,7 @@
   "description": "PACE: offline-first patient queue and prescription manager, one queue per doctor",
   "scripts": {
     "postinstall": "npm --prefix frontend install",
-    "dev": "npm --prefix frontend run dev",
+    "dev": "node --no-warnings dev.mjs",
     "build": "npm --prefix frontend run build",
     "typecheck": "npm --prefix frontend run typecheck",
     "tauri": "tauri"
