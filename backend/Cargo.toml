@@ -1,0 +1,16 @@
+[package]
+name = "clinic-queue"
+version = "0.1.0"
+description = "Offline-first patient queue and prescription desktop app"
+edition = "2021"
+
+[lib]
+name = "clinic_queue_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-notification = "2"

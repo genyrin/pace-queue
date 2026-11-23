@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "web: dev server",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      }
+    },
+    {
+      "label": "app: tauri dev",
+      "type": "shell",
+      "command": "npm run tauri dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "app: tauri build",
+      "type": "shell",
+      "command": "npm run tauri build",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "check: typecheck",
+      "type": "shell",
+      "command": "npm run typecheck",
+      "group": "test",
+      "problemMatcher": "$tsc"
+    }
+  ]
+}

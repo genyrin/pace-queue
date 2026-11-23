@@ -1,0 +1,72 @@
+/* Patient screen: login, registration, personal information, queue number, concern card. */
+/* patient dashboard */
+.info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.8rem;
+  margin: 0.6rem 0;
+  font-size: 1.1rem;
+}
+.info dt {
+  font-weight: 700;
+}
+.info dd {
+  margin: 0;
+}
+.concern {
+  gap: 0.9rem;
+  padding: 1.1rem;
+  box-shadow: 0 10px 28px rgba(19, 59, 48, 0.14);
+  align-content: start;
+}
+.concern textarea {
+  min-height: 280px;
+  resize: vertical;
+  padding: 0.9rem;
+  font-size: 1.1rem;
+}
+.kiosk-login {
+  max-width: 520px;
+  margin: 4vh auto 0;
+}
+.kiosk input:not([type="checkbox"]),
+.kiosk select {
+  font-size: 1.15rem;
+  padding: 0.75rem 0.9rem;
+}
+.status-line {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.status-call {
+  background: var(--marigold-tint);
+  border: 2px solid var(--marigold);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+.kiosk-register {
+  max-width: 960px; /* Increased from ~480px-520px to 960px */
+  width: 95%; /* Responsive on smaller screens */
+  margin: 1.5rem auto; /* Centered horizontally */
+  padding: 2rem 2.5rem; /* Generous internal spacing */
+}
+
+/* Optional: give the fieldsets and inner sections clean breathing room */
+.kiosk-register fieldset {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border, #e0e0e0) !important;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+}
+
+.kiosk-register legend {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--text-heading, #1f4d36);
+  padding: 0 0.5rem;
+}
+.kiosk-login .link,
+.kiosk-register .link {
+  font-size: inherit;
+}

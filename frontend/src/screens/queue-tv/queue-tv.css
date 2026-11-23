@@ -1,0 +1,129 @@
+@import "@fontsource/anton/400.css";
+
+.tv {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 4vh, 44px) clamp(20px, 3vw, 48px) clamp(28px, 5vh, 52px);
+  background: linear-gradient(
+    180deg,
+    #f6fbf4 0%,
+    #eef7eb 28%,
+    #b7d8ae 62%,
+    #4c8b3f 100%
+  );
+  color: #123726;
+  overflow-x: hidden;
+}
+
+.tv-title {
+  margin: 0 0 clamp(24px, 4vh, 44px);
+  text-align: center;
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.9vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #123726;
+}
+
+.tv-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Anton", Impact, sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  color: #123726;
+}
+
+.tv-cards {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(14px, 1.6vw, 24px);
+  align-items: stretch;
+}
+
+.tv-doctor-card {
+  background: #ffffff;
+  border: 3.5px solid #123726;
+  border-radius: 16px;
+  padding: clamp(20px, 3vh, 36px) 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: clamp(360px, 64vh, 640px);
+  box-sizing: border-box;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.tv-doctor-card.is-lit {
+  box-shadow:
+    0 0 0 4px rgba(18, 55, 38, 0.28),
+    0 12px 28px rgba(18, 55, 38, 0.2);
+}
+
+.tv-doctor-name {
+  margin: 0;
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.3vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: 0.015em;
+  text-align: center;
+  color: #123726;
+}
+
+.tv-serving {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tv-ticket-number {
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(5rem, 11vw, 10.5rem);
+  line-height: 1;
+  text-align: center;
+  color: #123726;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep Sound/Fullscreen buttons hidden on the TV unless hovered or focused */
+.tv-controls {
+  position: fixed;
+  bottom: 12px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tv:hover .tv-controls,
+.tv-controls:focus-within {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .tv-cards {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .tv-doctor-card {
+    min-height: 280px;
+  }
+}

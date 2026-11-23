@@ -1,0 +1,35 @@
+/* Doctor screen: Ongoing Queue list and the Rx (SOAP) card. */
+/* doctor dashboard */
+.oq { display: grid; gap: 0.75rem; align-content: start; }
+.oq-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+.oq-list { display: grid; gap: 0.5rem; }
+.oq-row { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.9rem; align-items: center; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem; cursor: pointer; }
+.oq-row:hover, .oq-row-on { border-color: var(--pine-deep); }
+.oq-urgent { border-left: 6px solid var(--marigold); }
+.oq-no { font-size: 1.7rem; font-weight: 700; min-width: 4.5rem; font-variant-numeric: tabular-nums; }
+.oq-who { display: grid; min-width: 0; }
+.oq-who .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oq-meta { display: grid; justify-items: end; gap: 0.15rem; font-size: 0.9rem; }
+.oq-done summary { cursor: pointer; font-weight: 600; margin: 0.25rem 0; }
+.rx-col { display: grid; gap: 0.75rem; align-content: start; }
+.rx-top { display: flex; align-items: center; gap: 1rem; }
+.rx-title { font-size: 3rem; font-weight: 700; line-height: 1; color: var(--pine-deep); }
+.rx-queue { margin-left: auto; display: grid; text-align: right; }
+.rx-queue span { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.rx-queue strong { font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.rx-sub { font-size: 1.1rem; margin: 0.5rem 0 0; }
+.soap { display: grid; gap: 0.75rem; }
+.soap label { color: var(--ink); gap: 0.15rem; }
+.soap small { color: var(--muted); }
+.soap-key { font-size: 1.25rem; font-weight: 700; color: var(--pine-deep); }
+.soap-key span { font-size: 1rem; font-weight: 600; }
+
+
+/* ---------- prescription editor ---------- */
+.rx-rows { display: grid; gap: 0.6rem; }
+.rx-row { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.75rem 0.75rem; margin: 0; }
+.rx-row legend { padding: 0 0.4rem; color: var(--muted); font-size: 0.9rem; }
+
+
+.picker { max-width: 760px; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }

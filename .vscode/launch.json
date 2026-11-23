@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug UI in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:1420",
+      "webRoot": "${workspaceFolder}/frontend/src",
+      "preLaunchTask": "web: dev server"
+    },
+    {
+      "name": "Debug UI in Edge",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:1420",
+      "webRoot": "${workspaceFolder}/frontend/src",
+      "preLaunchTask": "web: dev server"
+    }
+  ]
+}

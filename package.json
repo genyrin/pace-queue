@@ -1,0 +1,16 @@
+{
+  "name": "pace-queue",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PACE: offline-first patient queue and prescription manager, one queue per doctor",
+  "scripts": {
+    "postinstall": "npm --prefix frontend install",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0"
+  }
+}

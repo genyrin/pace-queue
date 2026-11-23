@@ -1,0 +1,21 @@
+/* Notification bell and toasts, used by the help desk and doctor screens. */
+/* ---------- notifications ---------- */
+.bell { position: relative; }
+.bell-panel { color: var(--ink); position: absolute; right: 0; top: 110%; width: 360px; max-height: 70vh; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(18, 58, 47, 0.18); z-index: 20; padding: 0.75rem; display: grid; gap: 0.5rem; }
+.bell-head { display: flex; justify-content: space-between; align-items: center; }
+.bell-panel li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.bell-panel li.unread strong::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--vermilion); margin-right: 0.4rem; }
+.bell-time { color: var(--muted); font-size: 0.85rem; }
+.toasts { position: fixed; right: 1rem; bottom: 1rem; display: grid; gap: 0.5rem; width: 340px; z-index: 30; }
+.toast { background: var(--pine-deep); color: #fff; border-radius: 10px; padding: 0.7rem 0.9rem; display: flex; justify-content: space-between; gap: 0.5rem; box-shadow: 0 8px 24px rgba(0,0,0,0.25); animation: toast-in 160ms ease-out; }
+.toast p { color: #cfe3da; font-size: 0.92rem; }
+.toast-alert { background: #7a2412; }
+.toast-alert p { color: #f7d8cf; }
+.toast .icon-btn { color: #fff; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
