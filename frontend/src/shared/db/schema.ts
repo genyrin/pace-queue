@@ -1,4 +1,4 @@
-import type { Db } from './client';
+import type { Db } from "./client";
 
 /** Idempotent schema. Every statement is safe to run on each start. */
 const STATEMENTS: string[] = [
@@ -17,6 +17,7 @@ const STATEMENTS: string[] = [
     id TEXT PRIMARY KEY,
     mrn TEXT NOT NULL UNIQUE,
     first_name TEXT NOT NULL,
+    middle_name TEXT,
     last_name TEXT NOT NULL,
     birth_date TEXT,
     sex TEXT,
@@ -95,16 +96,15 @@ const STATEMENTS: string[] = [
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   )`,
-
 ];
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
-  clinic_name: 'Limay Municipal Health Center',
-  clinic_address: '',
-  prescriber: '',
-  wait_alert_minutes: '30',
-  sound: 'on',
-  native_notifications: 'on',
+  clinic_name: "Limay Municipal Health Center",
+  clinic_address: "",
+  prescriber: "",
+  wait_alert_minutes: "30",
+  sound: "on",
+  native_notifications: "on",
 };
 
 async function columnsOf(db: Db, table: string): Promise<Set<string>> {
@@ -116,28 +116,34 @@ export async function migrate(db: Db): Promise<void> {
   for (const sql of STATEMENTS) await db.execute(sql);
 
   // Upgrade databases created by earlier versions.
-  const queueCols = await columnsOf(db, 'queue_entries');
-  if (!queueCols.has('doctor_id')) {
-    await db.execute(`ALTER TABLE queue_entries ADD COLUMN doctor_id TEXT REFERENCES doctors(id)`);
+  const queueCols = await columnsOf(db, "queue_entries");
+  if (!queueCols.has("doctor_id")) {
+    await db.execute(
+      `ALTER TABLE queue_entries ADD COLUMN doctor_id TEXT REFERENCES doctors(id)`,
+    );
   }
 
-  const patientCols = await columnsOf(db, 'patients');
+  const patientCols = await columnsOf(db, "patients");
   const patientAdds: [string, string][] = [
-    ['civil_status', 'TEXT'],
-    ['occupation', 'TEXT'],
-    ['family_composition', 'TEXT'],
-    ['philhealth_member', 'INTEGER NOT NULL DEFAULT 0'],
-    ['philhealth_no', 'TEXT'],
-    ['registered_via', "TEXT NOT NULL DEFAULT 'helpdesk'"],
+    ["middle_name", "TEXT"],
+    ["civil_status", "TEXT"],
+    ["occupation", "TEXT"],
+    ["family_composition", "TEXT"],
+    ["philhealth_member", "INTEGER NOT NULL DEFAULT 0"],
+    ["philhealth_no", "TEXT"],
+    ["registered_via", "TEXT NOT NULL DEFAULT 'helpdesk'"],
   ];
   for (const [name, ddl] of patientAdds) {
-    if (!patientCols.has(name)) await db.execute(`ALTER TABLE patients ADD COLUMN ${name} ${ddl}`);
+    if (!patientCols.has(name))
+      await db.execute(`ALTER TABLE patients ADD COLUMN ${name} ${ddl}`);
   }
 
   // Doctors are described by what they are assigned for, not by specialty.
-  const doctorCols = await columnsOf(db, 'doctors');
-  if (doctorCols.has('specialty') && !doctorCols.has('assignment')) {
-    await db.execute(`ALTER TABLE doctors RENAME COLUMN specialty TO assignment`);
+  const doctorCols = await columnsOf(db, "doctors");
+  if (doctorCols.has("specialty") && !doctorCols.has("assignment")) {
+    await db.execute(
+      `ALTER TABLE doctors RENAME COLUMN specialty TO assignment`,
+    );
   }
 
   // One patient record per PhilHealth number.
@@ -146,16 +152,20 @@ export async function migrate(db: Db): Promise<void> {
   );
 
   // Prescriptions moved to SOAP: diagnosis became assessment, notes became plan.
-  const rxCols = await columnsOf(db, 'prescriptions');
-  for (const name of ['subjective', 'objective']) {
+  const rxCols = await columnsOf(db, "prescriptions");
+  for (const name of ["subjective", "objective"]) {
     if (!rxCols.has(name)) {
-      await db.execute(`ALTER TABLE prescriptions ADD COLUMN ${name} TEXT NOT NULL DEFAULT ''`);
+      await db.execute(
+        `ALTER TABLE prescriptions ADD COLUMN ${name} TEXT NOT NULL DEFAULT ''`,
+      );
     }
   }
-  if (rxCols.has('diagnosis') && !rxCols.has('assessment')) {
-    await db.execute(`ALTER TABLE prescriptions RENAME COLUMN diagnosis TO assessment`);
+  if (rxCols.has("diagnosis") && !rxCols.has("assessment")) {
+    await db.execute(
+      `ALTER TABLE prescriptions RENAME COLUMN diagnosis TO assessment`,
+    );
   }
-  if (rxCols.has('notes') && !rxCols.has('plan')) {
+  if (rxCols.has("notes") && !rxCols.has("plan")) {
     await db.execute(`ALTER TABLE prescriptions RENAME COLUMN notes TO plan`);
   }
   await db.execute(
@@ -163,6 +173,9 @@ export async function migrate(db: Db): Promise<void> {
   );
 
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
-    await db.execute(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`, [key, value]);
+    await db.execute(
+      `INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`,
+      [key, value],
+    );
   }
 }

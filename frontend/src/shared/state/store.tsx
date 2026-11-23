@@ -7,11 +7,11 @@ import {
   useRef,
   useState,
   type ReactNode,
-} from 'react';
-import * as repo from '../db/repo';
-import { getDb } from '../db/client';
-import { chime, nativeNotify } from '../lib/notify';
-import { minutesSince, uid } from '../lib/format';
+} from "react";
+import * as repo from "../db/repo";
+import { getDb, getServerUrl } from "../db/client";
+import { chime, nativeNotify } from "../lib/notify";
+import { minutesSince, uid } from "../lib/format";
 import type {
   AppNotification,
   Doctor,
@@ -20,14 +20,14 @@ import type {
   Priority,
   QueueRow,
   Settings,
-} from '../types';
-import type { DoctorInput, NewPatient } from '../db/repo';
+} from "../types";
+import type { DoctorInput, NewPatient } from "../db/repo";
 
 export interface Toast {
   id: string;
   title: string;
   body: string;
-  tone: 'info' | 'alert';
+  tone: "info" | "alert";
 }
 
 interface PushOptions {
@@ -36,7 +36,7 @@ interface PushOptions {
   body: string;
   native?: boolean;
   sound?: boolean;
-  tone?: 'info' | 'alert';
+  tone?: "info" | "alert";
 }
 
 interface AppContextValue {
@@ -56,7 +56,10 @@ interface AppContextValue {
   /** Registration done by the patient on the kiosk. It shows up in the help desk automatically. */
   selfRegister: (input: NewPatient) => Promise<Patient>;
   addDoctor: (input: DoctorInput) => Promise<void>;
-  editDoctor: (id: string, input: Pick<DoctorInput, 'name' | 'assignment' | 'room'>) => Promise<void>;
+  editDoctor: (
+    id: string,
+    input: Pick<DoctorInput, "name" | "assignment" | "room">,
+  ) => Promise<void>;
   setDoctorOnDuty: (id: string, active: boolean) => Promise<void>;
   checkInPatient: (
     patientId: string,
@@ -78,7 +81,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function useApp(): AppContextValue {
   const ctx = useContext(AppContext);
-  if (!ctx) throw new Error('useApp must be used inside <AppProvider>');
+  if (!ctx) throw new Error("useApp must be used inside <AppProvider>");
   return ctx;
 }
 
@@ -124,11 +127,11 @@ export function AppProvider({
     setNotifications(n);
   }, [loadPatients]);
 
-  // Tells the other windows (TV, doctor, kiosk) that the database changed.
+  // Tells the other windows (TV, doctor, kiosk) on the same browser/machine that the database changed.
   const channel = useRef<BroadcastChannel | null>(null);
   useEffect(() => {
-    if (typeof BroadcastChannel === 'undefined') return;
-    const ch = new BroadcastChannel('pace-queue');
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel("pace-queue");
     ch.onmessage = () => void refresh();
     channel.current = ch;
     return () => {
@@ -137,9 +140,17 @@ export function AppProvider({
     };
   }, [refresh]);
 
+  // Real-time sync across all PCs/tablets/TVs connected to the Host SQLite server.
+  useEffect(() => {
+    if (!ready) return;
+    const es = new EventSource(`${getServerUrl()}/api/events`);
+    es.onmessage = () => void refresh();
+    return () => es.close();
+  }, [ready, refresh]);
+
   const afterWrite = useCallback(async () => {
     await refresh();
-    channel.current?.postMessage('changed');
+    channel.current?.postMessage("changed");
   }, [refresh]);
 
   const dismissToast = useCallback((id: string) => {
@@ -150,14 +161,17 @@ export function AppProvider({
     async (n: PushOptions) => {
       await repo.addNotification(n.kind, n.title, n.body);
       const id = uid();
-      setToasts((t) => [...t.slice(-3), { id, title: n.title, body: n.body, tone: n.tone ?? 'info' }]);
+      setToasts((t) => [
+        ...t.slice(-3),
+        { id, title: n.title, body: n.body, tone: n.tone ?? "info" },
+      ]);
       window.setTimeout(() => dismissToast(id), 7000);
-      if (n.sound && settingsRef.current.sound !== 'off') chime();
-      if (n.native && settingsRef.current.native_notifications !== 'off') {
+      if (n.sound && settingsRef.current.sound !== "off") chime();
+      if (n.native && settingsRef.current.native_notifications !== "off") {
         void nativeNotify(n.title, n.body);
       }
       setNotifications(await repo.listNotifications());
-      channel.current?.postMessage('changed');
+      channel.current?.postMessage("changed");
     },
     [dismissToast],
   );
@@ -179,17 +193,17 @@ export function AppProvider({
 
   // Long-wait alerts.
   useEffect(() => {
-    const limit = Number(settings.wait_alert_minutes ?? '30');
+    const limit = Number(settings.wait_alert_minutes ?? "30");
     if (!alerts || !ready || !limit) return;
     for (const q of queue) {
-      if (q.status !== 'waiting' || waitAlerted.current.has(q.id)) continue;
+      if (q.status !== "waiting" || waitAlerted.current.has(q.id)) continue;
       if (minutesSince(q.checked_in_at) >= limit) {
         waitAlerted.current.add(q.id);
         void push({
-          kind: 'wait',
+          kind: "wait",
           title: `Long wait: ${q.ticket}`,
           body: `${q.patient_name} has been waiting over ${limit} minutes.`,
-          tone: 'alert',
+          tone: "alert",
           native: true,
         });
       }
@@ -207,11 +221,11 @@ export function AppProvider({
 
   const selfRegister = useCallback(
     async (input: NewPatient) => {
-      const p = await repo.createPatient(input, 'kiosk');
+      const p = await repo.createPatient(input, "kiosk");
       await afterWrite();
       await push({
-        kind: 'registration',
-        title: 'New patient registered at the kiosk',
+        kind: "registration",
+        title: "New patient registered at the kiosk",
         body: `${p.first_name} ${p.last_name} (${p.mrn})`,
       });
       return p;
@@ -228,7 +242,10 @@ export function AppProvider({
   );
 
   const editDoctor = useCallback(
-    async (id: string, input: Pick<DoctorInput, 'name' | 'assignment' | 'room'>) => {
+    async (
+      id: string,
+      input: Pick<DoctorInput, "name" | "assignment" | "room">,
+    ) => {
       await repo.updateDoctor(id, input);
       await afterWrite();
     },
@@ -244,23 +261,28 @@ export function AppProvider({
   );
 
   const checkInPatient = useCallback(
-    async (patientId: string, doctorId: string, priority: Priority, reason: string) => {
+    async (
+      patientId: string,
+      doctorId: string,
+      priority: Priority,
+      reason: string,
+    ) => {
       const row = await repo.checkIn(patientId, doctorId, priority, reason);
       await afterWrite();
-      if (priority === 'urgent') {
+      if (priority === "urgent") {
         await push({
-          kind: 'urgent',
+          kind: "urgent",
           title: `Urgent check-in: ${row.ticket}`,
-          body: `${row.patient_name} for ${row.doctor_name ?? 'a doctor'}${reason ? ` \u2013 ${reason}` : ''}`,
-          tone: 'alert',
+          body: `${row.patient_name} for ${row.doctor_name ?? "a doctor"}${reason ? ` \u2013 ${reason}` : ""}`,
+          tone: "alert",
           native: true,
           sound: true,
         });
       } else {
         await push({
-          kind: 'queue',
+          kind: "queue",
           title: `Checked in: ${row.ticket}`,
-          body: `${row.patient_name} for ${row.doctor_name ?? 'a doctor'}`,
+          body: `${row.patient_name} for ${row.doctor_name ?? "a doctor"}`,
         });
       }
       return row;
@@ -271,9 +293,9 @@ export function AppProvider({
   const announceCall = useCallback(
     async (row: QueueRow) => {
       await push({
-        kind: 'call',
+        kind: "call",
         title: `Now calling ${row.ticket}`,
-        body: `${row.patient_name}${row.doctor_name ? ` \u2192 ${row.doctor_name}` : ''}${row.doctor_room ? `, ${row.doctor_room}` : ''}`,
+        body: `${row.patient_name}${row.doctor_name ? ` \u2192 ${row.doctor_name}` : ""}${row.doctor_room ? `, ${row.doctor_room}` : ""}`,
         native: true,
         sound: true,
       });
@@ -286,7 +308,7 @@ export function AppProvider({
       const row = await repo.updateQueueReason(entryId, concern);
       await afterWrite();
       await push({
-        kind: 'queue',
+        kind: "queue",
         title: `Concern from ${row.ticket}`,
         body: `${row.patient_name}: ${concern.length > 80 ? `${concern.slice(0, 80)}\u2026` : concern}`,
       });
@@ -294,17 +316,20 @@ export function AppProvider({
     [afterWrite, push],
   );
 
-  const callNext = useCallback(async (doctorId: string) => {
-    const next = await repo.nextWaiting(doctorId);
-    if (!next) return;
-    const row = await repo.setQueueStatus(next.id, 'called');
-    await afterWrite();
-    await announceCall(row);
-  }, [announceCall, afterWrite]);
+  const callNext = useCallback(
+    async (doctorId: string) => {
+      const next = await repo.nextWaiting(doctorId);
+      if (!next) return;
+      const row = await repo.setQueueStatus(next.id, "called");
+      await afterWrite();
+      await announceCall(row);
+    },
+    [announceCall, afterWrite],
+  );
 
   const recall = useCallback(
     async (id: string) => {
-      const row = await repo.setQueueStatus(id, 'called');
+      const row = await repo.setQueueStatus(id, "called");
       await afterWrite();
       await announceCall(row);
     },
@@ -313,7 +338,7 @@ export function AppProvider({
 
   const startConsult = useCallback(
     async (id: string) => {
-      await repo.setQueueStatus(id, 'in_consult');
+      await repo.setQueueStatus(id, "in_consult");
       await afterWrite();
     },
     [afterWrite],
@@ -321,7 +346,7 @@ export function AppProvider({
 
   const finish = useCallback(
     async (id: string) => {
-      await repo.setQueueStatus(id, 'done');
+      await repo.setQueueStatus(id, "done");
       await afterWrite();
     },
     [afterWrite],
@@ -329,9 +354,13 @@ export function AppProvider({
 
   const markNoShow = useCallback(
     async (id: string) => {
-      const row = await repo.setQueueStatus(id, 'no_show');
+      const row = await repo.setQueueStatus(id, "no_show");
       await afterWrite();
-      await push({ kind: 'queue', title: `No-show: ${row.ticket}`, body: row.patient_name });
+      await push({
+        kind: "queue",
+        title: `No-show: ${row.ticket}`,
+        body: row.patient_name,
+      });
     },
     [push, afterWrite],
   );
@@ -349,13 +378,38 @@ export function AppProvider({
     [afterWrite],
   );
 
-  const unread = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
+  const unread = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications],
+  );
 
   const value: AppContextValue = {
-    ready, error, settings, patients, doctors, queue, notifications, unread, toasts,
-    dismissToast, refresh, push, registerPatient, selfRegister, addDoctor, editDoctor, setDoctorOnDuty,
-    checkInPatient, saveConcern, callNext, recall,
-    startConsult, finish, markNoShow, markNotificationsRead, saveSettings,
+    ready,
+    error,
+    settings,
+    patients,
+    doctors,
+    queue,
+    notifications,
+    unread,
+    toasts,
+    dismissToast,
+    refresh,
+    push,
+    registerPatient,
+    selfRegister,
+    addDoctor,
+    editDoctor,
+    setDoctorOnDuty,
+    checkInPatient,
+    saveConcern,
+    callNext,
+    recall,
+    startConsult,
+    finish,
+    markNoShow,
+    markNotificationsRead,
+    saveSettings,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

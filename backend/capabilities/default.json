@@ -2,23 +2,13 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Permissions for the main window",
-  "windows": [
-    "main",
-    "tv",
-    "doctor",
-    "patient"
-  ],
+  "windows": ["main", "tv", "doctor", "patient"],
   "permissions": [
     "core:default",
     "core:webview:allow-create-webview-window",
     "core:window:allow-is-fullscreen",
     "core:window:allow-set-focus",
     "core:window:allow-set-fullscreen",
-    "notification:default",
-    "sql:allow-close",
-    "sql:allow-execute",
-    "sql:allow-load",
-    "sql:allow-select",
-    "sql:default"
+    "notification:default"
   ]
 }

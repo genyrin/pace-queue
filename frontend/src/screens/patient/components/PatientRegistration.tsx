@@ -158,6 +158,7 @@ export function PatientRegistration({ onRegistered, onBack }: Props) {
 
     const payload: NewPatient = {
       first_name: formattedFirstName,
+      middle_name: middle.trim(),
       last_name: formattedLastName,
       birth_date: birth,
       sex: sex || null,

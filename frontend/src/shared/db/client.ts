@@ -1,7 +1,6 @@
-import type { Database as SqlJsDatabase } from "sql.js";
 import { migrate } from "./schema";
 
-/** Minimal async SQL surface shared by the Tauri and browser backends. */
+/** Minimal async SQL surface shared across all clinic stations. */
 export interface Db {
   select<T = Record<string, unknown>>(
     sql: string,
@@ -13,11 +12,39 @@ export interface Db {
 export const isTauri = (): boolean =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
+/**
+ * Resolves the Host PC's SQLite server URL:
+ * - On LAN browsers (e.g. http://192.168.1.50:3420): uses window.location.origin automatically.
+ * - On Host Tauri desktop app: defaults to http://127.0.0.1:3420.
+ * - On a separate client PC running Tauri .exe: set localStorage.setItem('pace.server_url', 'http://192.168.1.50:3420')
+ *   or VITE_SERVER_URL in .env.
+ */
+export function getServerUrl(): string {
+  const saved =
+    typeof localStorage !== "undefined"
+      ? localStorage.getItem("pace.server_url")
+      : null;
+  if (saved) return saved.replace(/\/+$/, "");
+
+  const envUrl = import.meta.env.VITE_SERVER_URL as string | undefined;
+  if (envUrl) return envUrl.replace(/\/+$/, "");
+
+  if (isTauri()) return "http://127.0.0.1:3420";
+
+  if (typeof window !== "undefined") {
+    if (window.location.port === "1420") {
+      return `${window.location.protocol}//${window.location.hostname}:3420`;
+    }
+    return window.location.origin;
+  }
+
+  return "http://127.0.0.1:3420";
+}
 let dbPromise: Promise<Db> | null = null;
 
 export function getDb(): Promise<Db> {
   if (!dbPromise) {
-    dbPromise = (isTauri() ? openTauri() : openBrowser()).then(async (db) => {
+    dbPromise = openRemote().then(async (db) => {
       await migrate(db);
       return db;
     });
@@ -25,81 +52,28 @@ export function getDb(): Promise<Db> {
   return dbPromise;
 }
 
-/* ---------- Desktop: real SQLite file through tauri-plugin-sql ---------- */
-
-async function openTauri(): Promise<Db> {
-  const { default: Database } = await import("@tauri-apps/plugin-sql");
-  const conn = await Database.load("sqlite:clinic.db");
-  return {
-    async select<T>(sql: string, params: unknown[] = []) {
-      return conn.select<T[]>(sql, params);
-    },
-    async execute(sql: string, params: unknown[] = []) {
-      await conn.execute(sql, params);
-    },
-  };
-}
-
-/* ---------- Browser (dev only): SQLite via sql.js, persisted in localStorage ---------- */
-
-const STORAGE_KEY = "clinic-queue.sqlite.b64";
-
-function toBase64(bytes: Uint8Array): string {
-  let s = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    s += String.fromCharCode.apply(
-      null,
-      Array.from(bytes.subarray(i, i + chunk)),
-    );
-  }
-  return btoa(s);
-}
-
-function fromBase64(b64: string): Uint8Array {
-  const s = atob(b64);
-  const out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out;
-}
-
-async function openBrowser(): Promise<Db> {
-  const mod = await import("sql.js");
-  const wasm = (await import("sql.js/dist/sql-wasm.wasm?url")).default;
-  const SQL = await mod.default({
-    locateFile: () => wasm,
-    useOldExtensionFunctions: true,
-  });
-
-  const saved = localStorage.getItem(STORAGE_KEY);
-  const db: SqlJsDatabase = saved
-    ? new SQL.Database(fromBase64(saved))
-    : new SQL.Database();
-  const persist = () =>
-    localStorage.setItem(STORAGE_KEY, toBase64(db.export()));
-
+async function openRemote(): Promise<Db> {
+  const base = getServerUrl();
   const clean = (params: unknown[]) =>
-    params.map((p) => (p === undefined ? null : p)) as (
-      | string
-      | number
-      | null
-    )[];
+    params.map((p) => (p === undefined ? null : p));
 
   return {
     async select<T>(sql: string, params: unknown[] = []) {
-      const stmt = db.prepare(sql);
-      try {
-        stmt.bind(clean(params));
-        const rows: T[] = [];
-        while (stmt.step()) rows.push(stmt.getAsObject() as unknown as T);
-        return rows;
-      } finally {
-        stmt.free();
-      }
+      const res = await fetch(`${base}/api/select`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sql, params: clean(params) }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return (await res.json()) as T[];
     },
     async execute(sql: string, params: unknown[] = []) {
-      db.run(sql, clean(params));
-      persist();
+      const res = await fetch(`${base}/api/execute`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sql, params: clean(params) }),
+      });
+      if (!res.ok) throw new Error(await res.text());
     },
   };
 }
