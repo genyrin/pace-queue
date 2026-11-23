@@ -1,34 +1,39 @@
-import { useState } from 'react';
-import { useApp } from '../../../shared/state/store';
-import type { QueueRow } from '../../../shared/types';
+import { useState } from "react";
+import type { QueueRow } from "../../../shared/types";
 
 interface Props {
   active: QueueRow | null;
   wasNoShow: boolean;
-  onSubmit: (text: string, doctorId: string | null) => Promise<void>;
+  onSubmit: (text: string) => Promise<void>;
 }
 
 /**
- * "What are you feeling as of today?" with Submit concern. If the patient is not queued yet they
- * pick a doctor (shown with what the doctor is assigned for) and submitting also gets them a queue number.
+ * "What are you feeling as of today?" with Submit concern. Submitting when not yet queued
+ * automatically assigns a queue number (by rounds across active doctors) and shows it on the dashboard.
  */
 export function PatientConcernCard({ active, wasNoShow, onSubmit }: Props) {
-  const { queue, doctors } = useApp();
-  const [text, setText] = useState(active?.reason ?? '');
-  const [doctorId, setDoctorId] = useState('');
+  const [text, setText] = useState(active?.reason ?? "");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const needsDoctor = !active;
-  const ready = text.trim().length > 0 && (!needsDoctor || doctorId !== '');
+  const needsQueue = !active;
+  const ready = text.trim().length > 0 && !busy;
 
   async function submit() {
     setError(null);
+    setBusy(true);
     try {
-      await onSubmit(text.trim(), needsDoctor ? doctorId : null);
+      await onSubmit(text.trim());
       setSent(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not send your concern. Please see the help desk.');
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Could not send your concern. Please see the help desk.",
+      );
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -36,7 +41,10 @@ export function PatientConcernCard({ active, wasNoShow, onSubmit }: Props) {
     <section className="card concern">
       <h2 className="pace-h">What are you feeling as of today?</h2>
       {wasNoShow && (
-        <p className="alert alert-danger">Your earlier ticket was marked as missed. Submitting below gets you a new ticket.</p>
+        <p className="alert alert-danger">
+          Your earlier ticket was marked as missed. Submitting below gets you a
+          new ticket.
+        </p>
       )}
       <textarea
         aria-label="What are you feeling as of today?"
@@ -46,36 +54,30 @@ export function PatientConcernCard({ active, wasNoShow, onSubmit }: Props) {
           setSent(false);
         }}
       />
-      {needsDoctor && (
-        <label>
-          Which doctor would you like to see?
-          <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
-            <option value="">Choose a doctor</option>
-            {doctors
-              .filter((d) => d.active)
-              .map((d) => {
-                const count = queue.filter((q) => q.doctor_id === d.id && q.status === 'waiting').length;
-                return (
-                  <option key={d.id} value={d.id}>
-                    {d.name} {'\u2013'} {d.assignment}
-                    {d.room ? ` (${d.room})` : ''} {'\u2013'} {count} waiting
-                  </option>
-                );
-              })}
-          </select>
-        </label>
-      )}
-      {error && <p className="alert alert-danger" role="alert">{error}</p>}
-      {sent && !error && (
-        <p className="alert alert-ok" role="status">
-          {active ? 'Your concern was sent to your doctor.' : 'Your concern was sent and you are in the queue.'}
+      {error && (
+        <p className="alert alert-danger" role="alert">
+          {error}
         </p>
       )}
-      <button className="pace-btn" disabled={!ready} onClick={() => void submit()}>
-        Submit concern
+      {sent && !error && (
+        <p className="alert alert-ok" role="status">
+          {active
+            ? "Your concern was sent to your doctor."
+            : "Your concern was sent and you are in the queue."}
+        </p>
+      )}
+      <button
+        className="pace-btn"
+        disabled={!ready}
+        onClick={() => void submit()}
+      >
+        {busy ? "Submitting..." : "Submit concern"}
       </button>
       <p className="muted">
-        {needsDoctor ? 'Submitting also puts you in the doctor\u2019s queue. ' : ''}If this is an emergency, tell the help desk now.
+        {needsQueue
+          ? "Submitting also gives you a queue number and sends your concern to a doctor. "
+          : ""}
+        If this is an emergency, tell the help desk now.
       </p>
     </section>
   );

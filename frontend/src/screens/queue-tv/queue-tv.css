@@ -94,13 +94,12 @@
 .tv-ticket-number {
   font-family: "Anton", Impact, sans-serif;
   font-weight: 400;
-  font-size: clamp(5rem, 11vw, 10.5rem);
+  font-size: clamp(2.5rem, 5.2vw, 5.25rem);
   line-height: 1;
   text-align: center;
   color: #123726;
   font-variant-numeric: tabular-nums;
 }
-
 /* Keep Sound/Fullscreen buttons hidden on the TV unless hovered or focused */
 .tv-controls {
   position: fixed;
