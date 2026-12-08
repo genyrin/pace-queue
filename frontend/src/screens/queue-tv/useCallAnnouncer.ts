@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { chime } from '../../shared/lib/notify';
-import type { QueueRow } from '../../shared/types';
+import { useEffect, useRef, useState } from "react";
+import { chime } from "../../shared/lib/notify";
+import type { QueueRow } from "../../shared/types";
 
 export interface CallBanner {
   number: number;
@@ -37,7 +37,7 @@ export function useCallAnnouncer(queue: QueueRow[]) {
   }, [soundOn]);
 
   useEffect(() => {
-    const calls = queue.filter((q) => q.status === 'called' && q.called_at);
+    const calls = queue.filter((q) => q.status === "called" && q.called_at);
     const keys = calls.map((q) => `${q.id}:${q.called_at}`);
     if (announced.current === null) {
       announced.current = new Set(keys); // already called before this screen opened
@@ -46,19 +46,45 @@ export function useCallAnnouncer(queue: QueueRow[]) {
     calls.forEach((q, i) => {
       if (announced.current!.has(keys[i])) return;
       announced.current!.add(keys[i]);
-      setBanner({ number: q.ticket_no, doctor: q.doctor_name ?? '', room: q.doctor_room ?? '' });
+      setBanner({
+        number: q.ticket_no,
+        doctor: q.doctor_name ?? "",
+        room: q.doctor_room ?? "",
+      });
       setLitDoctorId(q.doctor_id);
       window.clearTimeout(clearTimer.current);
       clearTimer.current = window.setTimeout(() => {
         setBanner(null);
         setLitDoctorId(null);
       }, 12000);
+
       if (soundRef.current) {
         chime();
-        speak(`Number ${q.ticket_no}. ${q.doctor_name ?? ''}${q.doctor_room ? `, ${q.doctor_room}` : ''}.`);
+
+        // 3-digit padded number, e.g. "001"
+        const formattedNo = String(q.ticket_no).padStart(3, "0");
+
+        // Ensure "Dr." prefix is present
+        const docName = q.doctor_name
+          ? q.doctor_name.toLowerCase().startsWith("dr")
+            ? q.doctor_name
+            : `Dr. ${q.doctor_name}`
+          : "the doctor";
+
+        const roomPart = q.doctor_room ? ` in ${q.doctor_room}` : "";
+
+        // Speaks: "Number 001 to Dr. Gen, please proceed" (or with room: "...to Dr. Gen in Room 1, please proceed")
+        speak(
+          `Number ${formattedNo} to ${docName}${roomPart}, please proceed.`,
+        );
       }
     });
   }, [queue]);
 
-  return { banner, litDoctorId, soundOn, toggleSound: () => setSoundOn((v) => !v) };
+  return {
+    banner,
+    litDoctorId,
+    soundOn,
+    toggleSound: () => setSoundOn((v) => !v),
+  };
 }

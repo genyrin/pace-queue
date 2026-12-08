@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useApp } from "../../../shared/state/store";
 import { usePrint } from "../../../shared/print/PrintHost";
 import type { Patient } from "../../../shared/types";
@@ -5,11 +6,15 @@ import { PatientInfoPanel } from "./PatientInfoPanel";
 import { PatientTicketCard } from "./PatientTicketCard";
 import { PatientPrescriptions } from "./PatientPrescriptions";
 import { PatientConcernCard } from "./PatientConcernCard";
+import { TicketPopupModal } from "./TicketPopUpModal";
 
 /** Signed-in view. Left: personal information, queue number, prescriptions. Right: the concern card. */
 export function PatientHome({ patient }: { patient: Patient }) {
   const { queue, settings, checkInPatient, saveConcern } = useApp();
   const { print } = usePrint();
+
+  // State for the 5-second popup modal
+  const [popupTicket, setPopupTicket] = useState<string | null>(null);
 
   const mine = queue
     .filter((q) => q.patient_id === patient.id)
@@ -50,11 +55,29 @@ export function PatientHome({ patient }: { patient: Patient }) {
           active={active}
           wasNoShow={!active && last?.status === "no_show"}
           onSubmit={async (text) => {
-            if (active) await saveConcern(active.id, text);
-            else await checkInPatient(patient.id, "auto", "normal", text);
+            if (active) {
+              await saveConcern(active.id, text);
+              setPopupTicket(active.ticket);
+            } else {
+              const row = await checkInPatient(
+                patient.id,
+                "auto",
+                "normal",
+                text,
+              );
+              setPopupTicket(row.ticket);
+            }
           }}
         />
       )}
+
+      {/* Ticket Popup Modal */}
+      <TicketPopupModal
+        isOpen={Boolean(popupTicket)}
+        ticketNumber={popupTicket || "0"}
+        onClose={() => setPopupTicket(null)}
+        autoCloseSeconds={5}
+      />
     </div>
   );
 }

@@ -1,34 +1,191 @@
-@import "@fontsource/anton/400.css";
+@import "@fontsource/anton";
 
-.tv {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
+:root {
+  /* Exact colors sampled from your reference screenshot */
+  --tv-dark-text: #0e3820;
+  --tv-sub-green: #008d53;
+  --tv-card-border: #0e3820;
+  --tv-priority-red: #ff2828;
+}
+
+* {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fullscreen Background Gradient */
+.tv {
+  width: 100vw;
+  height: 100vh;
+  padding: 1.5rem 1.8rem 1rem 1.8rem;
   display: flex;
   flex-direction: column;
-  padding: clamp(24px, 4vh, 44px) clamp(20px, 3vw, 48px) clamp(28px, 5vh, 52px);
+  justify-content: space-between;
   background: linear-gradient(
     180deg,
-    #f6fbf4 0%,
-    #eef7eb 28%,
-    #b7d8ae 62%,
-    #4c8b3f 100%
+    #ebf5ed 0%,
+    #d2e7d3 30%,
+    #8ebd8a 70%,
+    #4d8344 100%
   );
-  color: #123726;
-  overflow-x: hidden;
+  font-family: "Anton", sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Main Top Title */
+.tv-header {
+  text-align: center;
+  margin-bottom: 0.8rem;
 }
 
 .tv-title {
-  margin: 0 0 clamp(24px, 4vh, 44px);
-  text-align: center;
-  font-family: "Anton", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(2rem, 3.9vw, 3.75rem);
-  line-height: 1.08;
-  letter-spacing: 0.02em;
+  color: var(--tv-dark-text);
+  font-size: clamp(2rem, 3.6vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  color: #123726;
+  margin: 0;
+}
+
+/* Cards Grid (5 Equal Tall Columns) */
+.tv-cards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 1.1rem;
+  align-items: stretch;
+  min-height: 0;
+  margin-bottom: 0.8rem;
+}
+
+/* Individual Card */
+.tv-card {
+  background: #ffffff;
+  border: 2px solid var(--tv-card-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.6rem 0.8rem 1.2rem 0.8rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Doctor Name at Top */
+.tv-card-header {
+  text-align: center;
+}
+
+.doctor-name {
+  color: var(--tv-dark-text);
+  font-size: clamp(1.8rem, 2.5vw, 2.7rem);
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+/* Large Serving Number */
+.tv-card-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.current-ticket {
+  font-size: clamp(5rem, 7.5vw, 8.5rem);
+  color: var(--tv-dark-text);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+/* Bottom Information Area */
+.tv-card-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Priority Container (keeps card layout from jumping) */
+.priority-slot {
+  height: clamp(1.8rem, 2.3vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.2rem;
+}
+
+/* [PRIORITY] Badge from Image 2 */
+.tv-priority-tag {
+  color: var(--tv-priority-red);
+  font-size: clamp(1.6rem, 2.2vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: 1px;
+  animation: pulsePriority 1.2s infinite ease-in-out;
+}
+
+@keyframes pulsePriority {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.88;
+  }
+}
+
+/* PREV # & NEXT # Rows */
+.queue-nav-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+}
+
+.nav-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: clamp(1.1rem, 1.4vw, 1.5rem);
+  color: var(--tv-sub-green);
+  letter-spacing: 0.5px;
+}
+
+.nav-label,
+.nav-value {
+  font-weight: 800;
+}
+
+/* Bottom Controls */
+.tv-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.tv-btn {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(14, 56, 32, 0.4);
+  background: #ffffff;
+  color: var(--tv-dark-text);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.15s ease;
+}
+
+.tv-btn:hover {
+  background: #f7fbf8;
 }
 
 .tv-empty {
@@ -36,93 +193,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Anton", Impact, sans-serif;
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
-  color: #123726;
-}
-
-.tv-cards {
-  flex: 1;
-  width: 100%;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: clamp(14px, 1.6vw, 24px);
-  align-items: stretch;
-}
-
-.tv-doctor-card {
-  background: #ffffff;
-  border: 3.5px solid #123726;
-  border-radius: 16px;
-  padding: clamp(20px, 3vh, 36px) 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: clamp(360px, 64vh, 640px);
-  box-sizing: border-box;
-  transition:
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
-}
-
-.tv-doctor-card.is-lit {
-  box-shadow:
-    0 0 0 4px rgba(18, 55, 38, 0.28),
-    0 12px 28px rgba(18, 55, 38, 0.2);
-}
-
-.tv-doctor-name {
-  margin: 0;
-  font-family: "Anton", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(1.5rem, 2.3vw, 2.35rem);
-  line-height: 1.15;
-  letter-spacing: 0.015em;
-  text-align: center;
-  color: #123726;
-}
-
-.tv-serving {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tv-ticket-number {
-  font-family: "Anton", Impact, sans-serif;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 5.2vw, 5.25rem);
-  line-height: 1;
-  text-align: center;
-  color: #123726;
-  font-variant-numeric: tabular-nums;
-}
-/* Keep Sound/Fullscreen buttons hidden on the TV unless hovered or focused */
-.tv-controls {
-  position: fixed;
-  bottom: 12px;
-  right: 16px;
-  display: flex;
-  gap: 8px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.tv:hover .tv-controls,
-.tv-controls:focus-within {
-  opacity: 1;
-}
-
-@media (max-width: 900px) {
-  .tv-cards {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-
-  .tv-doctor-card {
-    min-height: 280px;
-  }
+  font-size: 2.2rem;
+  color: var(--tv-dark-text);
 }

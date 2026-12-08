@@ -146,8 +146,170 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.75rem;
 }
-.pick-grid {
+
+/*** Additional ***/
+.btn-remove-med {
+  background: transparent;
+  border: none;
+  color: #c0392b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+.btn-remove-med:hover {
+  text-decoration: underline;
+}
+
+.med-grid-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 0.8fr;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* --- Prescription Action Buttons Styling --- */
+.rx-editor-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 0.75rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line, #e2e8f0);
+  padding-top: 1rem;
+}
+
+.rx-editor-actions .btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid var(--line, #cbd5e1);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.rx-editor-actions .btn-secondary {
+  background-color: #f8fafc;
+  color: var(--ink, #1e293b);
+}
+
+.rx-editor-actions .btn-secondary:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.rx-editor-actions .btn-primary {
+  background-color: var(--pine-deep, #1b4d3e);
+  color: #ffffff;
+  border-color: var(--pine-deep, #1b4d3e);
+}
+
+.rx-editor-actions .btn-primary:hover {
+  background-color: #14382d;
+  border-color: #14382d;
+}
+
+/* ---------- print-only prescription sheet ---------- */
+.rx-print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A5 portrait;
+    margin: 0;
+  }
+
+  #root {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    margin: 0;
+  }
+
+  .rx-print-root {
+    display: block;
+  }
+
+  .rxp-page {
+    box-sizing: border-box;
+    width: 148mm;
+    min-height: 210mm;
+    padding: 16mm 14mm;
+    color: #000;
+    font-family: "Inter", Arial, sans-serif;
+    font-size: 11pt;
+  }
+
+  .rxp-title {
+    text-align: center;
+    font-size: 24pt;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin: 0 0 10mm;
+  }
+
+  .rxp-line {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-bottom: 5mm;
+    min-height: 6mm;
+  }
+  .rxp-label {
+    white-space: nowrap;
+  }
+  .rxp-fill {
+    flex: 1;
+    border-bottom: 1px solid #000;
+    min-height: 6mm;
+    padding: 0 2px 1px;
+    line-height: 1.3;
+  }
+
+  .rxp-row {
+    display: flex;
+    gap: 6mm;
+  }
+  .rxp-grow {
+    flex: 1;
+  }
+  .rxp-age {
+    width: 24mm;
+  }
+  .rxp-sex {
+    width: 28mm;
+  }
+
+  /* SOAP */
+  .rxp-soap {
+    margin-top: 2mm;
+  }
+  .rxp-soap-line .rxp-fill {
+    white-space: pre-wrap;
+    font-size: 10pt;
+  }
+
+  .rxp-symbol {
+    font-size: 40pt;
+    font-weight: 800;
+    line-height: 1;
+    margin: 2mm 0 5mm;
+  }
+
+  .rxp-med {
+    margin-bottom: 4mm;
+    page-break-inside: avoid;
+  }
+
+  .rxp-footer {
+    margin-top: 10mm;
+  }
+  .rxp-footer-label {
+    margin-bottom: 6mm;
+  }
 }
