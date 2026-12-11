@@ -12,8 +12,7 @@
   },
   "dependencies": {
     "@fontsource/anton": "^5.1.0",
-    "@fontsource/atkinson-hyperlegible": "^5.1.0",
-    "@fontsource/source-sans-3": "^5.1.0",
+    "@fontsource/plus-jakarta-sans": "^5.1.0",
     "@tauri-apps/api": "^2.1.1",
     "@tauri-apps/plugin-notification": "^2.0.0",
     "@tauri-apps/plugin-sql": "^2.0.0",

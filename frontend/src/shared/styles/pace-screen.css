@@ -1,21 +1,102 @@
 /* The PACE look shared by the doctor and patient screens: mint page, deep green header. */
 /* ---------- PACE screens (doctor and patient): mint page, deep green frame ---------- */
-.pace-screen { font-family: 'Source Sans 3', 'Atkinson Hyperlegible', system-ui, sans-serif; background: #f6fffd; color: var(--pine-deep); }
-.pace-screen .card { border: 2px solid var(--pine-deep); border-radius: 14px; }
-.pace-screen textarea { border: 1.5px solid var(--pine-deep); border-radius: 14px; }
-.dash { min-height: 100%; display: grid; grid-template-rows: auto 1fr; }
-.dash-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 1.75rem; background: var(--pine-deep); color: #fff; }
-.dash-title { font-size: 1.6rem; font-weight: 700; }
-.dash-tools { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-.dash-who { color: #cfe3da; }
-.dash-head .btn-quiet { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
-.icon-link { background: none; border: 0; color: #fff; cursor: pointer; padding: 0.3rem; display: grid; place-items: center; border-radius: 8px; }
-.icon-link:hover { background: rgba(255, 255, 255, 0.14); }
-.dash-body { padding: 1.5rem 1.75rem 2.5rem; display: grid; gap: 1.5rem; align-content: start; }
-.dash-cols { grid-template-columns: 1fr 1fr; align-items: start; }
-.pace-h { font-size: 1.5rem; font-weight: 600; color: var(--pine-deep); }
-.pace-btn { width: 100%; background: var(--pine-deep); color: #fff; border: 0; border-radius: 14px; padding: 1rem 1.25rem; font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
-.pace-btn:hover:not(:disabled) { background: #0c2a22; }
-.pace-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pace-screen {
+  font-family: var(--font-sans);
+  background: #f6fffd;
+  color: var(--pine-deep);
+}
+.pace-screen .card {
+  border: 2px solid var(--pine-deep);
+  border-radius: 14px;
+}
+.pace-screen textarea {
+  border: 1.5px solid var(--pine-deep);
+  border-radius: 14px;
+}
+.dash {
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.75rem;
+  background: var(--pine-deep);
+  color: #fff;
+}
+.dash-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.dash-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.dash-who {
+  color: #cfe3da;
+}
+.dash-head .btn-quiet {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.icon-link {
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  padding: 0.3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.icon-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.dash-body {
+  padding: 1.5rem 1.75rem 2.5rem;
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+.dash-cols {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.pace-h {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--pine-deep);
+}
+.pace-btn {
+  width: 100%;
+  background: var(--pine-deep);
+  color: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pace-btn:hover:not(:disabled) {
+  background: #0c2a22;
+}
+.pace-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-@media (max-width: 960px) { .dash-cols { grid-template-columns: 1fr; } }
+@media (max-width: 960px) {
+  .dash-cols {
+    grid-template-columns: 1fr;
+  }
+}

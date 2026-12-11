@@ -241,7 +241,7 @@
     min-height: 210mm;
     padding: 16mm 14mm;
     color: #000;
-    font-family: "Inter", Arial, sans-serif;
+    font-family: var(--font-sans);
     font-size: 11pt;
   }
 

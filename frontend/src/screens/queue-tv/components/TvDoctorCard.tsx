@@ -83,13 +83,13 @@ export const TvDoctorCard: React.FC<TvDoctorCardProps> = ({ doctor, rows }) => {
           </div>
 
           <div className="queue-nav-info">
-            <div className="nav-row">
-              <span className="nav-label">PREV #:</span>
-              <span className="nav-value">{prevNumber}</span>
+            <div className="tv-nav-row">
+              <span className="tv-nav-label">PREV #:</span>
+              <span className="tv-nav-value">{prevNumber}</span>
             </div>
-            <div className="nav-row">
-              <span className="nav-label">NEXT #:</span>
-              <span className="nav-value">{nextNumber}</span>
+            <div className="tv-nav-row">
+              <span className="tv-nav-label">NEXT #:</span>
+              <span className="tv-nav-value">{nextNumber}</span>
             </div>
           </div>
         </div>

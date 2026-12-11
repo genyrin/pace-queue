@@ -27,6 +27,9 @@
     1vh,
     0.478vw
   ); /* one unit = 1% of the screen height (or width on tall screens) */
+  --num-size: calc(
+    var(--u) * 28.85
+  ); /* big number size; PREV/NEXT are derived from it */
   background: linear-gradient(
     180deg,
     #f6fbf4 0%,
@@ -134,11 +137,8 @@
   letter-spacing: 0;
   white-space: nowrap;
   /* fallback first, then: reference size, shrinking only for long tickets like A-001 */
-  font-size: calc(var(--u) * 28.85);
-  font-size: min(
-    calc(var(--u) * 28.85),
-    calc(90cqw / (var(--ticket-chars, 1) * 0.5))
-  );
+  font-size: var(--num-size);
+  font-size: min(var(--num-size), calc(90cqw / (var(--ticket-chars, 1) * 0.5)));
 }
 
 /* Bottom Information Area */
@@ -164,7 +164,7 @@
   bottom: calc(var(--u) * 0.3);
   text-align: center;
   color: var(--tv-priority-red);
-  font-size: calc(var(--u) * 4.37);
+  font-size: calc(var(--num-size) * 0.1516);
   font-weight: 400;
   line-height: 1;
   letter-spacing: 1px;
@@ -190,19 +190,19 @@
   width: 100%;
 }
 
-.nav-row {
+.tv-nav-row {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 0.3em;
   white-space: nowrap;
-  font-size: calc(var(--u) * 4.37);
+  font-size: calc(var(--num-size) * 0.1516);
   line-height: 1.39;
   letter-spacing: 0;
 }
 
-.nav-label,
-.nav-value {
+.tv-nav-label,
+.tv-nav-value {
   color: var(--tv-sub-green);
   font-weight: 400;
 }
@@ -215,10 +215,7 @@
 }
 
 .tv-btn {
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 0.5rem;
   line-height: 1.2;
@@ -269,10 +266,7 @@
 }
 
 .tv-ticker-item {
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0.5px;

@@ -1,35 +1,130 @@
 /* Printed prescription and queue ticket. Only #print-root shows when printing. */
 /* ---------- print ---------- */
-#print-root { display: none; }
-.print-sheet { color: #000; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
-.print-rx { page: rx; font-size: 11pt; display: grid; gap: 8pt; }
-.print-rx .rx-head { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6pt; }
-.print-rx .rx-head h1 { font-size: 15pt; }
-.print-rx .rx-patient { display: flex; justify-content: space-between; gap: 12pt; }
-.print-rx .rx-patient div { display: grid; }
-.print-rx .rx-allergy { border: 1.5px solid #000; padding: 4pt 6pt; }
-.print-rx .rx-soap { display: grid; gap: 4pt; }
-.print-rx .rx-symbol { font-size: 26pt; line-height: 1; }
-.print-rx .rx-items { display: grid; gap: 8pt; list-style: decimal; padding-left: 18pt; }
-.print-rx .rx-drug { font-weight: 700; }
-.print-rx .rx-note { font-style: italic; }
-.print-rx .rx-foot { margin-top: 28pt; display: grid; justify-items: end; gap: 6pt; }
-.print-rx .rx-sign { display: grid; width: 55%; text-align: center; }
-.print-rx .rx-line { border-top: 1px solid #000; margin-bottom: 2pt; }
-.print-rx .rx-draft { font-weight: 700; border: 1.5px solid #000; padding: 2pt 6pt; }
-.print-ticket { page: ticket; text-align: center; display: grid; gap: 4pt; font-size: 10pt; }
-.print-ticket .tk-clinic { font-weight: 700; }
-.print-ticket .tk-number { font-size: 40pt; font-weight: 700; line-height: 1.1; }
-.print-ticket .tk-urgent { font-weight: 700; border: 2px solid #000; padding: 1pt 6pt; justify-self: center; }
-.print-ticket .tk-doctor { font-weight: 700; }
-.print-ticket .tk-hint { margin-top: 6pt; }
+#print-root {
+  display: none;
+}
+.print-sheet {
+  color: #000;
+  font-family: var(--font-sans);
+}
+.print-rx {
+  page: rx;
+  font-size: 11pt;
+  display: grid;
+  gap: 8pt;
+}
+.print-rx .rx-head {
+  text-align: center;
+  border-bottom: 2px solid #000;
+  padding-bottom: 6pt;
+}
+.print-rx .rx-head h1 {
+  font-size: 15pt;
+}
+.print-rx .rx-patient {
+  display: flex;
+  justify-content: space-between;
+  gap: 12pt;
+}
+.print-rx .rx-patient div {
+  display: grid;
+}
+.print-rx .rx-allergy {
+  border: 1.5px solid #000;
+  padding: 4pt 6pt;
+}
+.print-rx .rx-soap {
+  display: grid;
+  gap: 4pt;
+}
+.print-rx .rx-symbol {
+  font-size: 26pt;
+  line-height: 1;
+}
+.print-rx .rx-items {
+  display: grid;
+  gap: 8pt;
+  list-style: decimal;
+  padding-left: 18pt;
+}
+.print-rx .rx-drug {
+  font-weight: 700;
+}
+.print-rx .rx-note {
+  font-style: italic;
+}
+.print-rx .rx-foot {
+  margin-top: 28pt;
+  display: grid;
+  justify-items: end;
+  gap: 6pt;
+}
+.print-rx .rx-sign {
+  display: grid;
+  width: 55%;
+  text-align: center;
+}
+.print-rx .rx-line {
+  border-top: 1px solid #000;
+  margin-bottom: 2pt;
+}
+.print-rx .rx-draft {
+  font-weight: 700;
+  border: 1.5px solid #000;
+  padding: 2pt 6pt;
+}
+.print-ticket {
+  page: ticket;
+  text-align: center;
+  display: grid;
+  gap: 4pt;
+  font-size: 10pt;
+}
+.print-ticket .tk-clinic {
+  font-weight: 700;
+}
+.print-ticket .tk-number {
+  font-size: 40pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.print-ticket .tk-urgent {
+  font-weight: 700;
+  border: 2px solid #000;
+  padding: 1pt 6pt;
+  justify-self: center;
+}
+.print-ticket .tk-doctor {
+  font-weight: 700;
+}
+.print-ticket .tk-hint {
+  margin-top: 6pt;
+}
 
-@page { size: A4; margin: 14mm; }
-@page rx { size: A5; margin: 12mm; }
-@page ticket { size: 80mm auto; margin: 4mm; }
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@page rx {
+  size: A5;
+  margin: 12mm;
+}
+@page ticket {
+  size: 80mm auto;
+  margin: 4mm;
+}
 
 @media print {
-  html, body, #root { height: auto; background: #fff; }
-  #root { display: none !important; }
-  #print-root { display: block; }
+  html,
+  body,
+  #root {
+    height: auto;
+    background: #fff;
+  }
+  #root {
+    display: none !important;
+  }
+  #print-root {
+    display: block;
+  }
 }
