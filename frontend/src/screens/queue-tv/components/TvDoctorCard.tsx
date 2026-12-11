@@ -49,32 +49,48 @@ export const TvDoctorCard: React.FC<TvDoctorCardProps> = ({ doctor, rows }) => {
   const prevNumber = prev ? prev.ticket : "---";
   const nextNumber = next ? next.ticket : "---";
 
+  // Character counts let the CSS shrink long names / tickets (e.g. "A-001")
+  // so they always fit on one line inside the card.
+  const nameStyle = {
+    "--name-chars": Math.max(doctor.name.length, 1),
+  } as React.CSSProperties;
+  const ticketStyle = {
+    "--ticket-chars": Math.max(currentNumber.length, 1),
+  } as React.CSSProperties;
+
   return (
     <div className="tv-card">
-      <div className="tv-card-header">
-        <h2 className="doctor-name">{doctor.name}</h2>
-      </div>
-
-      <div className="tv-card-body">
-        <div className="current-ticket">{currentNumber}</div>
-      </div>
-
-      <div className="tv-card-footer">
-        {/* Shows [PRIORITY] in red if the next patient is priority */}
-        <div className="priority-slot">
-          {isNextPriority && (
-            <span className="tv-priority-tag">[PRIORITY]</span>
-          )}
+      <div className="tv-card-inner">
+        <div className="tv-card-header">
+          <h2 className="doctor-name" style={nameStyle}>
+            {doctor.name}
+          </h2>
         </div>
 
-        <div className="queue-nav-info">
-          <div className="nav-row">
-            <span className="nav-label">PREV #:</span>
-            <span className="nav-value">{prevNumber}</span>
+        <div className="tv-card-body">
+          <div className="current-ticket" style={ticketStyle}>
+            {currentNumber}
           </div>
-          <div className="nav-row">
-            <span className="nav-label">NEXT #:</span>
-            <span className="nav-value">{nextNumber}</span>
+        </div>
+
+        <div className="tv-card-footer">
+          {/* Shows [PRIORITY] in red if the next patient is priority.
+              It floats above PREV/NEXT, so the footer never shifts. */}
+          <div className="priority-slot">
+            {isNextPriority && (
+              <span className="tv-priority-tag">[PRIORITY]</span>
+            )}
+          </div>
+
+          <div className="queue-nav-info">
+            <div className="nav-row">
+              <span className="nav-label">PREV #:</span>
+              <span className="nav-value">{prevNumber}</span>
+            </div>
+            <div className="nav-row">
+              <span className="nav-label">NEXT #:</span>
+              <span className="nav-value">{nextNumber}</span>
+            </div>
           </div>
         </div>
       </div>

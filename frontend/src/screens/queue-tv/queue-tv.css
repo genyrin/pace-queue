@@ -1,14 +1,15 @@
 @import "@fontsource/anton";
 
 :root {
-  /* Exact colors sampled from your reference screenshot */
-  --tv-dark-text: #0e3820;
-  --tv-sub-green: #008d53;
-  --tv-card-border: #0e3820;
+  /* Exact colors sampled from the reference screenshot */
+  --tv-dark-text: #123a2f;
+  --tv-sub-green: #039d73;
+  --tv-card-border: #0c301f;
   --tv-priority-red: #ff2828;
 }
 
-* {
+.tv,
+.tv * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -18,16 +19,24 @@
 .tv {
   width: 100vw;
   height: 100vh;
-  padding: 1.2rem 1.5rem 0.8rem 1.5rem;
+  padding: 1.2rem 1.5rem 0.2rem 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  --u: min(
+    1vh,
+    0.478vw
+  ); /* one unit = 1% of the screen height (or width on tall screens) */
   background: linear-gradient(
     180deg,
-    #ebf5ed 0%,
-    #d2e7d3 30%,
-    #8ebd8a 70%,
-    #4d8344 100%
+    #f6fbf4 0%,
+    #f0f8ee 18%,
+    #eef7eb 27%,
+    #e2f0de 36%,
+    #c6e0bf 53%,
+    #9ec694 71%,
+    #6da261 89%,
+    #4e8c41 100%
   );
   font-family: "Anton", sans-serif;
   user-select: none;
@@ -37,14 +46,15 @@
 /* Main Top Title */
 .tv-header {
   text-align: center;
-  margin-bottom: 0.5rem;
+  margin-bottom: 1.3rem;
 }
 
 .tv-title {
   color: var(--tv-dark-text);
-  font-size: clamp(2rem, 3.2vw, 3.5rem);
-  font-weight: 900;
-  letter-spacing: 1px;
+  font-size: clamp(2rem, 3.3vw, 3.6rem);
+  font-weight: 400; /* Anton only ships one weight; 900 forced a fake, blurry bold */
+  line-height: 1.15;
+  letter-spacing: 0;
   text-transform: uppercase;
   margin: 0;
 }
@@ -54,73 +64,109 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr); /* every card gets the full row height */
   gap: 1rem;
   align-items: stretch;
   min-height: 0;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.32rem;
 }
 
-/* Individual Card */
+/* Individual Card
+   Sizes are expressed in --u (a share of the screen height), so the layout
+   keeps the same proportions at any TV resolution. */
 .tv-card {
+  container-type: inline-size; /* only used to shrink long names/tickets to the card width */
+  position: relative;
   background: #ffffff;
   border: 2px solid var(--tv-card-border);
   border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Inner wrapper holds the column layout and padding. */
+.tv-card-inner {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.2rem 0.6rem 1rem 0.6rem;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  padding: calc(var(--u) * 6.65) calc(var(--u) * 1.5) calc(var(--u) * 3.28);
 }
 
 /* Doctor Name at Top */
 .tv-card-header {
+  flex: none;
   text-align: center;
 }
 
 .doctor-name {
   color: var(--tv-dark-text);
-  font-size: clamp(1.6rem, 2.2vw, 2.4rem);
-  font-weight: 800;
-  margin: 0;
-  letter-spacing: 0.5px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  /* fallback first, then: reference size, shrinking only for long names */
+  font-size: calc(var(--u) * 6.27);
+  font-size: min(
+    calc(var(--u) * 6.27),
+    calc(92cqw / (var(--name-chars, 8) * 0.42))
+  );
 }
 
 /* Large Serving Number */
 .tv-card-body {
   flex: 1;
+  min-height: 0;
+  padding-bottom: calc(
+    var(--u) * 2.9
+  ); /* optical centering: number sits slightly above the middle */
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .current-ticket {
-  font-size: clamp(4.5rem, 7vw, 8rem);
   color: var(--tv-dark-text);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: 1px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  /* fallback first, then: reference size, shrinking only for long tickets like A-001 */
+  font-size: calc(var(--u) * 28.85);
+  font-size: min(
+    calc(var(--u) * 28.85),
+    calc(90cqw / (var(--ticket-chars, 1) * 0.5))
+  );
 }
 
 /* Bottom Information Area */
 .tv-card-footer {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* Priority Container (keeps card layout from jumping) */
+/* [PRIORITY] sits just above PREV/NEXT without pushing them,
+   so the footer never jumps when a priority patient is next. */
 .priority-slot {
-  height: clamp(1.5rem, 2vw, 2.2rem);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.1rem;
+  position: relative;
+  width: 100%;
+  height: 0;
 }
 
-/* [PRIORITY] Badge */
 .tv-priority-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 0.3);
+  text-align: center;
   color: var(--tv-priority-red);
-  font-size: clamp(1.4rem, 2vw, 2.2rem);
-  font-weight: 900;
+  font-size: calc(var(--u) * 4.37);
+  font-weight: 400;
+  line-height: 1;
   letter-spacing: 1px;
   animation: pulsePriority 1.2s infinite ease-in-out;
 }
@@ -137,11 +183,10 @@
   }
 }
 
-/* PREV # & NEXT # Rows (Exact sizing matching your visual target) */
+/* PREV # & NEXT # Rows */
 .queue-nav-info {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
   width: 100%;
 }
 
@@ -149,23 +194,24 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.4rem;
-  font-size: clamp(1.25rem, 1.7vw, 1.9rem);
-  color: var(--tv-dark-text);
-  letter-spacing: 0.5px;
+  gap: 0.3em;
+  white-space: nowrap;
+  font-size: calc(var(--u) * 4.37);
+  line-height: 1.39;
+  letter-spacing: 0;
 }
 
 .nav-label,
 .nav-value {
-  color: var(--tv-dark-text);
-  font-weight: 800;
+  color: var(--tv-sub-green);
+  font-weight: 400;
 }
 
 /* Bottom Controls */
 .tv-controls {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .tv-btn {
@@ -174,9 +220,10 @@
     -apple-system,
     sans-serif;
   font-weight: 700;
-  font-size: 0.72rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 6px;
+  font-size: 0.5rem;
+  line-height: 1.2;
+  padding: 0.26rem 0.5rem;
+  border-radius: 5px;
   border: 1px solid rgba(14, 56, 32, 0.4);
   background: #ffffff;
   color: var(--tv-dark-text);
