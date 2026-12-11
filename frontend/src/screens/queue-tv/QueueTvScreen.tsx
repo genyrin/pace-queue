@@ -3,13 +3,10 @@ import { useApp } from "../../shared/state/store";
 import { toggleFullscreen } from "../../shared/lib/screens";
 import { TvBanner } from "./components/TvBanner";
 import { TvDoctorCard } from "./components/TvDoctorCard";
+import { TvTicker } from "./components/TvTicker"; // <-- Add this import
 import { useCallAnnouncer } from "./useCallAnnouncer";
 import "./queue-tv.css";
 
-/**
- * Waiting-room TV: one card per on-duty doctor with the queue number being served.
- * Keys: S toggles sound, F toggles full screen.
- */
 export function QueueTvScreen() {
   const { queue, doctors, settings } = useApp();
   const { banner, litDoctorId, soundOn, toggleSound } = useCallAnnouncer(queue);
@@ -38,6 +35,9 @@ export function QueueTvScreen() {
       <header className="tv-header">
         <h1 className="tv-title">{clinicTitle}</h1>
       </header>
+
+      {/* Thin Live Announcement Ticker Line */}
+      <TvTicker queue={queue} />
 
       {banner && <TvBanner banner={banner} />}
 

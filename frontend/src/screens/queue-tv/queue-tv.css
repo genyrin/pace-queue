@@ -18,7 +18,7 @@
 .tv {
   width: 100vw;
   height: 100vh;
-  padding: 1.5rem 1.8rem 1rem 1.8rem;
+  padding: 1.2rem 1.5rem 0.8rem 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -37,12 +37,12 @@
 /* Main Top Title */
 .tv-header {
   text-align: center;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.5rem;
 }
 
 .tv-title {
   color: var(--tv-dark-text);
-  font-size: clamp(2rem, 3.6vw, 3.8rem);
+  font-size: clamp(2rem, 3.2vw, 3.5rem);
   font-weight: 900;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -54,10 +54,10 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 1.1rem;
+  gap: 1rem;
   align-items: stretch;
   min-height: 0;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.5rem;
 }
 
 /* Individual Card */
@@ -68,7 +68,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.6rem 0.8rem 1.2rem 0.8rem;
+  padding: 1.2rem 0.6rem 1rem 0.6rem;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
@@ -79,7 +79,7 @@
 
 .doctor-name {
   color: var(--tv-dark-text);
-  font-size: clamp(1.8rem, 2.5vw, 2.7rem);
+  font-size: clamp(1.6rem, 2.2vw, 2.4rem);
   font-weight: 800;
   margin: 0;
   letter-spacing: 0.5px;
@@ -94,7 +94,7 @@
 }
 
 .current-ticket {
-  font-size: clamp(5rem, 7.5vw, 8.5rem);
+  font-size: clamp(4.5rem, 7vw, 8rem);
   color: var(--tv-dark-text);
   line-height: 1;
   letter-spacing: 1px;
@@ -109,17 +109,17 @@
 
 /* Priority Container (keeps card layout from jumping) */
 .priority-slot {
-  height: clamp(1.8rem, 2.3vw, 2.5rem);
+  height: clamp(1.5rem, 2vw, 2.2rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.1rem;
 }
 
-/* [PRIORITY] Badge from Image 2 */
+/* [PRIORITY] Badge */
 .tv-priority-tag {
   color: var(--tv-priority-red);
-  font-size: clamp(1.6rem, 2.2vw, 2.4rem);
+  font-size: clamp(1.4rem, 2vw, 2.2rem);
   font-weight: 900;
   letter-spacing: 1px;
   animation: pulsePriority 1.2s infinite ease-in-out;
@@ -137,11 +137,11 @@
   }
 }
 
-/* PREV # & NEXT # Rows */
+/* PREV # & NEXT # Rows (Exact sizing matching your visual target) */
 .queue-nav-info {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   width: 100%;
 }
 
@@ -150,13 +150,14 @@
   justify-content: center;
   align-items: center;
   gap: 0.4rem;
-  font-size: clamp(1.1rem, 1.4vw, 1.5rem);
-  color: var(--tv-sub-green);
+  font-size: clamp(1.25rem, 1.7vw, 1.9rem);
+  color: var(--tv-dark-text);
   letter-spacing: 0.5px;
 }
 
 .nav-label,
 .nav-value {
+  color: var(--tv-dark-text);
   font-weight: 800;
 }
 
@@ -195,4 +196,47 @@
   justify-content: center;
   font-size: 2.2rem;
   color: var(--tv-dark-text);
+}
+
+/* ==========================================================================
+   Thin Live Announcement Ticker Line
+   ========================================================================== */
+.tv-ticker-container {
+  width: 100%;
+  background-color: rgba(14, 56, 32, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 0.3rem 0;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.tv-ticker-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: tickerScroll 25s linear infinite;
+}
+
+.tv-ticker-item {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #e2fbe8;
+}
+
+@keyframes tickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
 }

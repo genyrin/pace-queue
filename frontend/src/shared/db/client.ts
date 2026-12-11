@@ -1,3 +1,4 @@
+import initSqlJs, { type Database as SqlJsDatabase } from "sql.js";
 import { migrate } from "./schema";
 
 /** Minimal async SQL surface shared across all clinic stations. */
@@ -12,13 +13,6 @@ export interface Db {
 export const isTauri = (): boolean =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-/**
- * Resolves the Host PC's SQLite server URL:
- * - On LAN browsers (e.g. http://192.168.1.50:3420): uses window.location.origin automatically.
- * - On Host Tauri desktop app: defaults to http://127.0.0.1:3420.
- * - On a separate client PC running Tauri .exe: set localStorage.setItem('pace.server_url', 'http://192.168.1.50:3420')
- *   or VITE_SERVER_URL in .env.
- */
 export function getServerUrl(): string {
   const saved =
     typeof localStorage !== "undefined"
@@ -40,14 +34,31 @@ export function getServerUrl(): string {
 
   return "http://127.0.0.1:3420";
 }
+
 let dbPromise: Promise<Db> | null = null;
 
 export function getDb(): Promise<Db> {
   if (!dbPromise) {
-    dbPromise = openRemote().then(async (db) => {
-      await migrate(db);
-      return db;
-    });
+    dbPromise = (async () => {
+      // 1. Try connecting to the remote/host server first
+      try {
+        const remoteDb = await openRemote();
+        // Test connectivity with a quick query
+        await remoteDb.select("SELECT 1");
+        await migrate(remoteDb);
+        console.log("Connected to remote PACE database server.");
+        return remoteDb;
+      } catch (err) {
+        console.warn(
+          "Could not connect to remote backend server (port 3420). Falling back to local browser storage (sql.js).",
+          err,
+        );
+        // 2. Fallback to local browser WebAssembly SQLite if server is down
+        const localDb = await openLocalWasm();
+        await migrate(localDb);
+        return localDb;
+      }
+    })();
   }
   return dbPromise;
 }
@@ -74,6 +85,52 @@ async function openRemote(): Promise<Db> {
         body: JSON.stringify({ sql, params: clean(params) }),
       });
       if (!res.ok) throw new Error(await res.text());
+    },
+  };
+}
+
+/** Fallback local browser engine using sql.js (WASM) so the website works offline/standalone */
+async function openLocalWasm(): Promise<Db> {
+  const SQL = await initSqlJs({
+    locateFile: (file: string) => `/${file}`,
+  } as any);
+
+  const STORAGE_KEY = "pace_queue_sqlite_v1";
+  let sqlDb: SqlJsDatabase;
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const u8arr = Uint8Array.from(JSON.parse(saved));
+    sqlDb = new SQL.Database(u8arr);
+  } else {
+    sqlDb = new SQL.Database();
+  }
+
+  const saveToStorage = () => {
+    const data = sqlDb.export();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(data)));
+  };
+
+  return {
+    async select<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+      const stmt = sqlDb.prepare(sql);
+      if (params && params.length > 0) {
+        stmt.bind(params as any);
+      }
+      const results: T[] = [];
+      while (stmt.step()) {
+        results.push(stmt.getAsObject() as unknown as T);
+      }
+      stmt.free();
+      return results;
+    },
+    async execute(sql: string, params: unknown[] = []): Promise<void> {
+      if (params && params.length > 0) {
+        sqlDb.run(sql, params as any);
+      } else {
+        sqlDb.run(sql);
+      }
+      saveToStorage();
     },
   };
 }

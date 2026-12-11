@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
-import { useApp } from '../../shared/state/store';
-import { Toasts } from '../../shared/components/Toasts';
-import { DoctorHeader } from './components/DoctorHeader';
-import { DoctorPicker } from './components/DoctorPicker';
-import { DoctorQueueList } from './components/DoctorQueueList';
-import { DoctorRxPanel } from './components/DoctorRxPanel';
-import '../../shared/styles/pace-screen.css';
-import './doctor.css';
+import { useMemo, useState } from "react";
+import { useApp } from "../../shared/state/store";
+import { Toasts } from "../../shared/components/Toasts";
+import { DoctorHeader } from "./components/DoctorHeader";
+import { DoctorPicker } from "./components/DoctorPicker";
+import { DoctorQueueList } from "./components/DoctorQueueList";
+import { DoctorRxPanel } from "./components/DoctorRxPanel";
+import "../../shared/styles/pace-screen.css";
+import "./doctor.css";
 
-const STORAGE_KEY = 'pace.doctorId';
+const STORAGE_KEY = "pace.doctorId";
 
 function remembered(): string | null {
   try {
@@ -34,11 +34,25 @@ export function DoctorScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const doctor = doctors.find((d) => d.id === doctorId) ?? null;
-  const mine = useMemo(() => (doctor ? queue.filter((q) => q.doctor_id === doctor.id) : []), [queue, doctor]);
-  const active = mine.filter((q) => q.status === 'called' || q.status === 'in_consult');
-  const waiting = mine.filter((q) => q.status === 'waiting');
-  const finished = mine.filter((q) => q.status === 'done' || q.status === 'no_show');
-  const selected = mine.find((q) => q.id === selectedId) ?? active[0] ?? null;
+  const mine = useMemo(
+    () => (doctor ? queue.filter((q) => q.doctor_id === doctor.id) : []),
+    [queue, doctor],
+  );
+
+  // CHANGED: 'active' now only tracks 'in_consult'.
+  // 'called' patients will immediately drop out of the ongoing queue list display.
+  const active = mine.filter((q) => q.status === "in_consult");
+  const waiting = mine.filter((q) => q.status === "waiting");
+  const finished = mine.filter(
+    (q) => q.status === "done" || q.status === "no_show",
+  );
+
+  // Fallback to the currently called patient or first waiting if nothing is selected yet
+  const calledOrInConsult = mine.find(
+    (q) => q.status === "called" || q.status === "in_consult",
+  );
+  const selected =
+    mine.find((q) => q.id === selectedId) ?? calledOrInConsult ?? null;
 
   function choose(id: string | null) {
     setDoctorId(id);
